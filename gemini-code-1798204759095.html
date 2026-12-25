@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Form Website with AI</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --err-text: #b91c1c;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .container.wide { max-width: 1080px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    p.sub { margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .btn {
+      display: inline-block;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      width: 100%;
+      padding: 12px;
+    }
+    .btn.primary:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+    .alert.error { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+    .alert.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+    .admin-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .admin-bar input { max-width: 340px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-size: 0.78rem; text-transform: uppercase; color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <!-- FORM VIEW -->
+  <section id="formView" class="container">
+    <div class="top">
+      <div>
+        <h1>School Event Registration</h1>
+        <p class="sub">Every response is saved to Google Sheets with a 1–2 sentence AI summary.</p>
+      </div>
+      <a class="btn" href="#/admin">Admin</a>
+    </div>
+
+    <div id="formAlert" class="alert error hidden"></div>
+
+    <div id="thankYouBox" class="alert ok hidden">
+      <strong>Thank you!</strong> Your response has been submitted.
+      <div style="margin-top:10px;">
+        <button id="submitAgainBtn" class="btn" type="button">Submit another response</button>
+      </div>
+    </div>
+
+    <form id="smartForm" novalidate>
+      <div class="field">
+        <label for="name">Name *</label>
+        <input id="name" name="name" type="text" required placeholder="Nadia Rahman" />
+      </div>
+      <div class="field">
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required placeholder="nadia@school.edu" />
+      </div>
+      <div class="field">
+        <label for="choice">Choice *</label>
+        <select id="choice" name="choice">
+          <option value="Science Fair">Science Fair</option>
+          <option value="Coding Hackathon">Coding Hackathon</option>
+          <option value="Debate Night">Debate Night</option>
+          <option value="Cultural Fest">Cultural Fest</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="message">Message *</label>
+        <textarea id="message" name="message" rows="5" required placeholder="Tell us about your registration..."></textarea>
+      </div>
+      <button id="submitBtn" class="btn primary" type="submit">Submit</button>
+    </form>
+  </section>
+
+  <!-- ADMIN VIEW (#/admin) -->
+  <section id="adminView" class="container wide hidden">
+    <div class="top">
+      <div>
+        <h1>Admin Panel</h1>
+        <p class="sub">Protected view of all responses and AI summaries.</p>
+      </div>
+      <a class="btn" href="#/">Back to Form</a>
+    </div>
+
+    <div id="adminAlert" class="alert error hidden"></div>
+
+    <form id="adminLoginForm" style="max-width:360px;">
+      <div class="field">
+        <label for="adminPassword">Admin Password</label>
+        <input id="adminPassword" type="password" required />
+      </div>
+      <button id="loginBtn" class="btn primary" type="submit">Unlock Admin Panel</button>
+    </form>
+
+    <div id="adminData" class="hidden">
+      <div class="admin-bar">
+        <div>Total responses: <strong id="totalCount">0</strong></div>
+        <input id="searchBox" type="search" placeholder="Search responses or summaries..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Choice</th>
+              <th>Message</th>
+              <th>AI Summary</th>
+            </tr>
+          </thead>
+          <tbody id="rowsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Replace with your deployed Google Apps Script Web App URL (no keys/passwords in this file)
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
+
+    const formView = document.getElementById("formView");
+    const adminView = document.getElementById("adminView");
+    const smartForm = document.getElementById("smartForm");
+    const formAlert = document.getElementById("formAlert");
+    const thankYouBox = document.getElementById("thankYouBox");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function syncRoute() {
+      const isAdmin = window.location.hash === "#/admin";
+      formView.classList.toggle("hidden", isAdmin);
+      adminView.classList.toggle("hidden", !isAdmin);
+    }
+    window.addEventListener("hashchange", syncRoute);
+    syncRoute();
+
+    function showAlert(el, msg) {
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+    function hideAlert(el) {
+      el.classList.add("hidden");
+    }
+
+    smartForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert(formAlert);
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const choice = document.getElementById("choice").value.trim();
+      const message = document.getElementById("message").value.trim();
+
+      if (!name || !email || !choice || !message) {
+        showAlert(formAlert, "Please fill out all required fields.");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAlert(formAlert, "Please enter a valid email address.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      try {
+        // Apps Script handles Gemini summarization (with fallback) + Google Sheet row append
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "submit",
+            date: new Date().toISOString(),
+            name,
+            email,
+            choice,
+            message
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Failed to submit form.");
+        }
+        smartForm.reset();
+        smartForm.classList.add("hidden");
+        thankYouBox.classList.remove("hidden");
+      } catch (err) {
+        showAlert(formAlert, err.message || "Submission failed.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit";
+      }
+    });
+
+    document.getElementById("submitAgainBtn").addEventListener("click", () => {
+      thankYouBox.classList.add("hidden");
+      smartForm.classList.remove("hidden");
+    });
+
+    // Admin logic
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const adminAlert = document.getElementById("adminAlert");
+    const adminData = document.getElementById("adminData");
+    const rowsBody = document.getElementById("rowsBody");
+    const totalCount = document.getElementById("totalCount");
+    const searchBox = document.getElementById("searchBox");
+    let cachedRows = [];
+
+    function renderRows(rows) {
+      rowsBody.innerHTML = "";
+      if (!rows.length) {
+        rowsBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">No responses found.</td></tr>';
+        return;
+      }
+      for (const r of rows) {
+        const tr = document.
